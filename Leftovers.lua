@@ -1,6 +1,6 @@
 -- Finds the quest items that a finished quest has left in the bags, and says which quest it was.
--- The only file that asks the game about quests, apart from the XP of a finished one in XP.lua. Creates nothing
--- visible: Signs.lua and PriceRow.lua show what ns.getLeftover says.
+-- The only file that asks the game about quests. Creates nothing visible: Signs.lua and PriceRow.lua show what
+-- ns.getLeftover says.
 -- The player may destroy an item because of that. So wherever the game does not tell something for certain, nothing is
 -- left over. Never call SetAbandonQuest(): while the game asks whether to abandon a quest, its Yes could then drop
 -- another one.
@@ -26,7 +26,7 @@ local eventFrame = CreateFrame("Frame")
 -- What finished quests have left, and what may turn out to be left over once the game counts the quest as done.
 -- [itemID] = { quest = the ID of the quest, title = its name, left = how many there were at the last count,
 --   isHandedOut = true for what came for the quest, nil for what the quest asked for }
--- BaggregateCharacterDB.leftovers is the same table as soon as something was noted.
+-- GoblinHubBagsCharacterDB.leftovers is the same table as soon as something was noted.
 local leftovers = {}
 local isNew = {} -- [itemID] = true for what was noted since the last loading screen
 local isTidyQueued = false
@@ -40,7 +40,7 @@ local lastLook
 local kept = {}
 
 -- [itemID] = the ID of the quest in the log that has handed it out, or SEVERAL
--- BaggregateCharacterDB.handedOut is the same table as soon as there was one.
+-- GoblinHubBagsCharacterDB.handedOut is the same table as soon as there was one.
 local handedOut = {}
 -- Two quests have handed the item out, and the game never says which of them has which piece. So it never has a check
 -- again on this character, also when both are gone. No quest has this number.
@@ -305,7 +305,7 @@ local function noteItems(questID, isHandedIn)
     if entry and (not isHandedIn or isHandedOut and not entry.isHandedOut) then return end
     leftovers[itemID] = { quest = questID, title = quest.title, left = number, isHandedOut = isHandedOut }
     isNew[itemID] = true
-    BaggregateCharacterDB.leftovers = leftovers
+    GoblinHubBagsCharacterDB.leftovers = leftovers
   end
   for itemID in pairs(quest.items) do
     if not C_Item.GetItemSpell(itemID) then -- one with a use can be good for more than this quest
@@ -367,7 +367,7 @@ local function linkItems(questID, before)
       -- One that was there already, also in the bank, can be from anywhere.
       elseif not before[itemID] and numbers[itemID] == C_Item.GetItemCount(itemID) then
         handedOut[itemID] = questID
-        BaggregateCharacterDB.handedOut = handedOut
+        GoblinHubBagsCharacterDB.handedOut = handedOut
       end
     end
   end
@@ -396,23 +396,29 @@ end
 
 -- The saved tables and the loading screens
 
+-- Whether a saved value can be the ID of an item or a quest, or how many there are of an item. Infinity % 1 is no
+-- number, so infinity is none of them either.
+local function isUsable(value)
+  return type(value) == "number" and value >= 0 and value % 1 == 0
+end
+
 -- A damaged table counts as empty, and a damaged entry is dropped.
 local function openSaved()
-  local saved = BaggregateCharacterDB.leftovers
+  local saved = GoblinHubBagsCharacterDB.leftovers
   if type(saved) == "table" then
     for itemID, entry in pairs(saved) do
-      if type(itemID) ~= "number" or type(entry) ~= "table" or type(entry.quest) ~= "number"
-        or type(entry.title) ~= "string" or type(entry.left) ~= "number" then
+      if not isUsable(itemID) or type(entry) ~= "table" or not isUsable(entry.quest)
+        or type(entry.title) ~= "string" or not isUsable(entry.left) then
         saved[itemID] = nil
       end
     end
     leftovers = saved
   end
 
-  saved = BaggregateCharacterDB.handedOut
+  saved = GoblinHubBagsCharacterDB.handedOut
   if type(saved) == "table" then
     for itemID, questID in pairs(saved) do
-      if type(itemID) ~= "number" or type(questID) ~= "number" then
+      if not isUsable(itemID) or not isUsable(questID) then
         saved[itemID] = nil
       end
     end
@@ -479,7 +485,7 @@ local function startLoading()
   changesAtLoading = changes
 end
 
--- PLAYER_ENTERING_WORLD comes after ADDON_LOADED, so UI.lua has seen to the saved table by then.
+-- PLAYER_ENTERING_WORLD comes after ADDON_LOADED, so the saved table is there by then.
 for _, event in ipairs({
   "LOOT_READY", "PLAYER_LEAVING_WORLD", "PLAYER_ENTERING_WORLD", "QUEST_ACCEPTED", "QUEST_COMPLETE",
   "QUEST_DATA_LOAD_RESULT", "QUEST_LOG_UPDATE", "QUEST_PROGRESS", "QUEST_REMOVED", "QUEST_TURNED_IN",

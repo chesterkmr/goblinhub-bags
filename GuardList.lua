@@ -1,7 +1,11 @@
 -- The items that never count as left over, because several quests name them, or because they start a daily or weekly
 -- quest: ns.guardList[itemID] = true.
--- Five of them were added by hand. Never take a number off by hand: a player could then destroy an item that a later
--- quest needs.
+-- Counted on 2026-12-26 from every file of quests in the dataset below. An item is in the first group if two or more
+-- quests ask for it, let it drop or hand it out. It is in the second group if it starts a quest that one of the files
+-- calls daily or weekly. Which quest an item starts is in the client's own table ItemSparse. Five of the first group
+-- were added by hand, because quests need them although the count does not find them: 6766, 9240, 11000, 16309 and
+-- 21100. To count anew, do the same with newer files and add these five.
+-- Never take a number off by hand: a player could then destroy an item that a later quest needs.
 --
 -- Data from Efficient Games (https://efficient.games), licensed under CC BY 4.0
 -- (https://creativecommons.org/licenses/by/4.0/). Reduced to the numbers of items that several quests name, or that

@@ -4,7 +4,7 @@
 local _, ns = ...
 
 -- The game's numbers, from Enum.ItemClass and Enum.ItemMiscellaneousSubclass (Resources/LuaEnum.lua:4653 and 5012 in
--- the client dump), and Poor from Enum.ItemQuality.
+-- github.com/Ketho/BlizzardInterfaceResources), and Poor from Enum.ItemQuality.
 local ARMOR, KEY, MISCELLANEOUS = 4, 13, 15
 local MISCELLANEOUS_JUNK, MISCELLANEOUS_REAGENT = 0, 1
 local POOR = 0

@@ -1,5 +1,6 @@
 -- Reads the player's bags and listens for bag and item data events.
--- The only file that reads bags. It collects items; adding them up belongs to Summary.lua.
+-- The only file that reads bags. It collects items; adding them up belongs to Summary.lua. It also decides which of
+-- them get a second price from TSM.lua, and has the switch for that.
 
 local _, ns = ...
 
@@ -82,6 +83,37 @@ function ns.readSlot(bag, slot)
     hasNoValue = slotInfo.hasNoValue,
   }
 end
+
+-- The second price of the items, from the addon TradeSkillMaster, TSM for short
+
+-- GoblinHubBagsDB.tsmPrices: false while the player has switched the second price off. Anything else counts as on.
+function ns.isTSMOn()
+  return GoblinHubBagsDB.tsmPrices ~= false
+end
+
+-- The only place that writes the choice. Whether TSM is there does not matter for it.
+function ns.switchTSM(isOn)
+  if isOn then
+    GoblinHubBagsDB.tsmPrices = nil
+  else
+    GoblinHubBagsDB.tsmPrices = false
+  end
+  ns.scanBags()
+end
+
+-- Gives the items of a scan their second price, tsmPrice, and the list hasTSM. ns.startBagWatch says what both mean.
+-- Soulbound items get none, because nobody can sell them in the auction house, and neither do gray ones.
+function ns.addTSMPrices(items)
+  if not ns.isTSMOn() or ns.getTSMState() ~= "works" then return end
+  for _, item in ipairs(items) do
+    if not item.isBound and item.quality and item.quality > Enum.ItemQuality.Poor then
+      item.tsmPrice = ns.getTSMPrice(item.link)
+    end
+  end
+  items.hasTSM = ns.getTSMState() == "works" or nil -- once more, because the last error may just have come
+end
+
+-- The scan
 
 local function scan()
   scanQueued = false

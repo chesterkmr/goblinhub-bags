@@ -1,7 +1,7 @@
 -- The price row: round signs for the types of items on the left, the price in the middle, the rarities on the right,
 -- and a gear at the end. Its signs and their names, its two settings, how it looks, where it stands at the bags and
--- where without them, what happens while the player points at a sign or drags it, the menu of the gear, and when the
--- row opens and closes. With the addon TradeSkillMaster, TSM for short, a second price stands below the vendor's, and
+-- where without them, what happens while the player points at a sign or drags it, what the gear does, and when the row
+-- opens and closes. With the addon TradeSkillMaster, TSM for short, a second price stands below the vendor's, and
 -- pointing at that says what it is and where it comes from.
 -- Shows what ns.sumUp in Summary.lua returns, with every part where ns.layOutPriceRow in RowLayout.lua says, at the
 -- place that ns.findPriceRowSpot there finds, and with the least distances of ns.ROW_GAPS. Does not read bags or add up
@@ -89,7 +89,7 @@ for _, sign in ipairs(SIGNS) do
 end
 
 local LONGEST_NAME = 102 -- how wide a name may be at the normal Text Size, or it is too long for the row
-local ruler = CreateFrame("Frame"):CreateFontString(nil, "ARTWORK", "BaggregateFontNormal") -- the font of the names
+local ruler = CreateFrame("Frame"):CreateFontString(nil, "ARTWORK", "GoblinHubBagsFontNormal") -- the font of the names
 
 -- Returns the name of a sign for the page in the options, where it may be long.
 function ns.getLongSignName(key)
@@ -112,7 +112,7 @@ function ns.getSignName(key)
   return name
 end
 
--- The settings, in BaggregateDB
+-- The settings, in GoblinHubBagsDB
 --   rowSize: how large the row is, in percent of the bags. Missing means 100, and so does whatever is not in
 --     ns.ROW_SIZES, for example from a later version.
 --   rowSigns: [key] = whether that sign is in the row, only for the signs that differ from how they are at first.
@@ -124,24 +124,24 @@ local drawAnew -- brings an open row up to date at once, see below
 
 function ns.getRowSize()
   for _, size in ipairs(ns.ROW_SIZES) do
-    if size == BaggregateDB.rowSize then return size end
+    if size == GoblinHubBagsDB.rowSize then return size end
   end
   return DEFAULT_SIZE
 end
 
 function ns.setRowSize(size)
-  BaggregateDB.rowSize = size ~= DEFAULT_SIZE and size or nil
+  GoblinHubBagsDB.rowSize = size ~= DEFAULT_SIZE and size or nil
   drawAnew()
 end
 
 function ns.isInRow(key)
-  local saved = BaggregateDB.rowSigns
+  local saved = GoblinHubBagsDB.rowSigns
   if type(saved) == "table" and type(saved[key]) == "boolean" then return saved[key] end
   return signByKey[key].isInAtFirst
 end
 
 function ns.putInRow(key, isIn)
-  local saved = BaggregateDB.rowSigns
+  local saved = GoblinHubBagsDB.rowSigns
   if type(saved) ~= "table" then
     saved = {}
   end
@@ -150,14 +150,14 @@ function ns.putInRow(key, isIn)
   else
     saved[key] = isIn
   end
-  BaggregateDB.rowSigns = next(saved) ~= nil and saved or nil
+  GoblinHubBagsDB.rowSigns = next(saved) ~= nil and saved or nil
   drawAnew()
 end
 
 -- Puts everything on the page of the row back to how it was at first, also whether it opens with the bags and has a
 -- second price.
 function ns.resetRowSettings()
-  BaggregateDB.rowSize, BaggregateDB.rowSigns, BaggregateDB.opensWithBags = nil, nil, nil
+  GoblinHubBagsDB.rowSize, GoblinHubBagsDB.rowSigns, GoblinHubBagsDB.opensWithBags = nil, nil, nil
   ns.switchTSM(true) -- scans, so that the prices are there when the row is drawn anew
   drawAnew()
 end
@@ -235,9 +235,9 @@ end
 -- One price in the middle: its name, which is shown only with two prices, and a sum or a word in its place.
 local function createPrice(middle)
   return {
-    name = middle:CreateFontString(nil, "ARTWORK", "BaggregateFontNormal"),
+    name = middle:CreateFontString(nil, "ARTWORK", "GoblinHubBagsFontNormal"),
     sum = middle:CreateFontString(nil, "ARTWORK", "NumberFontNormalLarge"),
-    word = middle:CreateFontString(nil, "ARTWORK", "BaggregateFontHighlight"),
+    word = middle:CreateFontString(nil, "ARTWORK", "GoblinHubBagsFontHighlight"),
   }
 end
 
@@ -269,9 +269,9 @@ function ns.createPriceRow(parent, name)
 
   -- The texts have no width of their own, so the client never cuts them off.
   row.middle = CreateFrame("Frame", nil, row)
-  row.name = row.middle:CreateFontString(nil, "ARTWORK", "BaggregateFontNormal")
+  row.name = row.middle:CreateFontString(nil, "ARTWORK", "GoblinHubBagsFontNormal")
   row.prices = { createPrice(row.middle), createPrice(row.middle) } -- the vendor's, and below it that of TSM
-  row.sentence = row.middle:CreateFontString(nil, "ARTWORK", "BaggregateFontHighlight") -- in place of all prices
+  row.sentence = row.middle:CreateFontString(nil, "ARTWORK", "GoblinHubBagsFontHighlight") -- in place of all prices
 
   row.signs = {}
   for _, sign in ipairs(SIGNS) do
@@ -282,7 +282,7 @@ function ns.createPriceRow(parent, name)
   end
 
   if name then
-    row.gear = CreateFrame("DropdownButton", nil, row)
+    row.gear = CreateFrame("Button", nil, row)
     row.gear.picture = row.gear:CreateTexture(nil, "ARTWORK")
     row.gear.picture:SetAllPoints(row.gear)
   else
@@ -554,12 +554,10 @@ local HINT_ROOM = 100 -- above the row, enough for the tooltip in large letters 
 local AUCTION_SECONDS = 0.3 -- until its tooltip comes, because the mouse crosses that line between types and rarities
 local AUCTION_OVERHANG = 4 -- how far that line reaches beyond names and sums on both sides, and its strip at most above
 -- and below them
-local MENU_ABOVE = 4 -- from the upper edge of the row to the menu
-local ENTRY_TEXT, ENTRY_PADDING, MIN_ENTRY_HEIGHT = 12, 8, 20 -- of the menu. The second is added to the first.
 
 -- A plain frame that hangs on a bag window. Never let a window or a slot of the game hang on it or lie in it: the game
 -- could then block moving the row, or using items, in a fight.
-local priceRow = ns.createPriceRow(UIParent, "BaggregatePriceRow")
+local priceRow = ns.createPriceRow(UIParent, "GoblinHubBagsPriceRow")
 priceRow:Hide()
 priceRow:SetFrameStrata("MEDIUM")
 priceRow:SetToplevel(true)
@@ -568,7 +566,7 @@ priceRow:SetClampedToScreen(true)
 priceRow:SetClampRectInsets(-PLATE_OVERHANG, PLATE_OVERHANG, PLATE_OVERHANG, -PLATE_OVERHANG) -- the plate too
 priceRow:SetMovable(true)
 priceRow:SetDontSavePosition(true)
-table.insert(UISpecialFrames, "BaggregatePriceRow") -- Escape closes it
+table.insert(UISpecialFrames, "GoblinHubBagsPriceRow") -- Escape closes it
 ns.priceRow = priceRow
 
 -- The game's own bar for dragging, over the middle, and only without a bag window. It has handlers of its own, so ours
@@ -705,11 +703,13 @@ local function findSignUnderMouse()
 end
 
 -- Returns where the player has put the row without a bag window: its left and lower edge, in units of UIParent. Nil for
--- the middle of the screen, also when what is saved cannot be used. v0.0.10-alpha has saved the place of its panel in
--- the same field, and that still counts.
+-- the middle of the screen, also when what is saved cannot be used.
 function ns.getRowPlace()
-  local saved = BaggregateDB.panelPlace
-  if type(saved) == "table" and type(saved.left) == "number" and type(saved.bottom) == "number" then return saved end
+  local function isUsable(value)
+    return type(value) == "number" and value - value == 0 -- infinity - infinity is no number
+  end
+  local saved = GoblinHubBagsDB.rowPlace
+  if type(saved) == "table" and isUsable(saved.left) and isUsable(saved.bottom) then return saved end
 end
 
 -- Ends the drag, if there is one, and keeps the place that the row has reached. Call arrange afterwards.
@@ -720,7 +720,7 @@ local function stopDragging()
   SetCursor(nil)
   local scale = priceRow:GetScale()
   if priceRow:GetLeft() then -- the client may have no place to tell for a frame
-    BaggregateDB.panelPlace = { left = priceRow:GetLeft() * scale, bottom = priceRow:GetBottom() * scale }
+    GoblinHubBagsDB.rowPlace = { left = priceRow:GetLeft() * scale, bottom = priceRow:GetBottom() * scale }
   end
 end
 
@@ -795,7 +795,7 @@ end
 
 -- Forgets where the player has put the row without a bag window. An open row goes back at once.
 function ns.resetRowPlace()
-  BaggregateDB.panelPlace = nil
+  GoblinHubBagsDB.rowPlace = nil
   if isDrawn() then
     arrange()
     pointAt(findSignUnderMouse())
@@ -891,86 +891,43 @@ ns.addTooltip(grip, function() return ns.hangTooltip(grip, priceRow, { ABOVE, BE
   end
 end)
 
--- The gear and its menu
+-- The gear
 
 local gear = priceRow.gear
 local isGearPointed, isGearPressed = false, false
 
-local function drawGear()
+local function setGear(isPointed, isPressed)
+  isGearPointed, isGearPressed = isPointed, isPressed
   local use = ""
-  if isGearPointed then
-    use = isGearPressed and "pressedhover-" or "hover-"
-  elseif isGearPressed then
+  if isPointed then
+    use = isPressed and "pressedhover-" or "hover-"
+  elseif isPressed then
     use = "pressed-"
-  elseif gear:IsMenuOpen() then
-    use = "open-"
   end
   gear.picture:SetAtlas(GEAR_ART:format(use))
 end
 
-local function setGear(isPointed, isPressed)
-  isGearPointed, isGearPressed = isPointed, isPressed
-  drawGear()
-end
-
--- Hooked, because this type of button has handlers of its own, which open the menu when the mouse goes down.
-gear:HookScript("OnEnter", function() setGear(true, isGearPressed) end)
-gear:HookScript("OnLeave", function() setGear(false, isGearPressed) end)
-gear:HookScript("OnMouseDown", function() setGear(isGearPointed, true) end)
-gear:HookScript("OnMouseUp", function() setGear(isGearPointed, false) end)
-gear:HookScript("OnShow", function() setGear(false, false) end) -- the row may have been hidden under the mouse
-gear:RegisterCallback(DropdownButtonMixin.Event.OnMenuOpen, drawGear, gear)
-gear:RegisterCallback(DropdownButtonMixin.Event.OnMenuClose, drawGear, gear)
-
--- Above the row and not only above the gear, so that the menu covers neither signs nor price. Without room there the
--- game turns it over by itself.
-gear:SetMenuAnchor(AnchorUtil.CreateAnchor("BOTTOMRIGHT", priceRow, "TOPRIGHT", 0, MENU_ABOVE))
-
--- A click comes through here too. With both trackers switched off the menu would have only one entry, so the click does
--- at once what that entry does.
-function gear:OpenMenu()
-  if ns.getGoldStatus().isOff and ns.getXPStatus().isOff then
-    ns.openRowOptions()
-  else
-    DropdownButtonMixin.OpenMenu(self)
-  end
-end
-
--- The menu does not follow the Text Size by itself. Returns nothing, so that the menu measures the entry.
-local function fitEntry(entry)
-  local text = entry.fontString
-  text:SetFontObject("BaggregateFontHighlight")
-  text:SetHeight(math.max(MIN_ENTRY_HEIGHT, ns.scale(ENTRY_TEXT) + ENTRY_PADDING))
-  text:SetTextToFit(text:GetText())
-end
-
--- The game fills the menu anew each time it opens.
-local function fillMenu(_, menu)
-  local function addTracker(name, getStatus, toggle)
-    if getStatus().isOff then return end
-    menu:CreateCheckbox(name, function() return getStatus().isOpen end, function()
-      toggle(true) -- without a sound, because the entry makes one. Returns nothing, so that the menu stays open.
-    end):AddInitializer(fitEntry)
-  end
-  addTracker("Gold tracker", ns.getGoldStatus, ns.toggleTracker)
-  addTracker("XP tracker", ns.getXPStatus, ns.toggleXP)
-  menu:CreateDivider()
-  menu:CreateButton(OPTIONS, ns.openRowOptions):AddInitializer(fitEntry) -- from Options.lua. A click closes the menu.
-end
+gear:SetScript("OnEnter", function() setGear(true, isGearPressed) end)
+gear:SetScript("OnLeave", function() setGear(false, isGearPressed) end)
+gear:SetScript("OnMouseDown", function(_, mouseButton) setGear(isGearPointed, mouseButton == "LeftButton") end)
+gear:SetScript("OnMouseUp", function() setGear(isGearPointed, false) end)
+gear:SetScript("OnShow", function() setGear(false, false) end) -- the row may have been hidden under the mouse
+gear:SetScript("OnClick", function() ns.openRowOptions() end) -- from Options.lua, which loads later
 
 -- Opening and closing
 
--- What the command and the coin do, and a click at the minimap while both trackers are switched off.
+-- What the command, a click on the entry at the minimap and the coin do.
 function ns.togglePriceRow()
   priceRow:SetShown(not priceRow:IsShown())
 end
+ns.main = { word = "price row", toggle = ns.togglePriceRow, isShown = function() return priceRow:IsShown() end }
 
 -- Runs after the game has laid out its bag windows, which it does whenever one opens, closes or moves.
 -- Only the first bag opens the row and only the last one closes it. In between it stays as the player leaves it.
 -- When the player swaps a bag or switches between combined and separate bags, the game closes the bags and opens them
 -- again in one frame. Nothing tells that they will come back, so the row closes too. leftOpen says how it was.
 -- When the whole interface is hidden, for example by a movie, no bag has closed. The row comes back with it.
--- BaggregateDB.opensWithBags: false if the first bag should not open it. Anything else counts as on.
+-- GoblinHubBagsDB.opensWithBags: false if the first bag should not open it. Anything else counts as on.
 local bagsWereOpen = false
 local leftOpen -- whether the row was open when the last bag closed, nil from the next frame on
 local isBehindBags = false -- until the next frame, because the game may raise the bags after the row has opened
@@ -987,7 +944,7 @@ local function followBags()
     if not bagsAreOpen then
       leftOpen = priceRow:IsShown()
       priceRow:Hide()
-    elseif leftOpen or leftOpen == nil and BaggregateDB.opensWithBags ~= false then
+    elseif leftOpen or leftOpen == nil and GoblinHubBagsDB.opensWithBags ~= false then
       priceRow:Show()
     end
   end
@@ -1020,10 +977,9 @@ local function queueLook(hadRoom)
   end)
 end
 
--- Gives the gear its menu and lets the row follow the bags. Call this once, when the saved settings are there, because
--- the bags open the row and that needs them.
-function ns.startPriceRow()
-  gear:SetupMenu(fillMenu)
+-- Lets the row follow the bags. Not before the saved settings are there, because the bags open the row and that needs
+-- them.
+ns.whenSaved(function()
   hooksecurefunc("UpdateContainerFrameAnchors", function()
     local hadRoom = side ~= "over"
     need = nil -- when the bags move, the signs may also go back to fewer lines
@@ -1043,6 +999,6 @@ function ns.startPriceRow()
   priceRow:SetScript("OnEvent", function() queueLook(side ~= "over") end)
 
   EventRegistry:RegisterCallback("ColorManager.OnColorDataUpdated", ns.redrawPriceRow, priceRow)
-  EventRegistry:RegisterCallback("Baggregate.TextSize", drawAnew, priceRow)
+  EventRegistry:RegisterCallback("GoblinHubBags.TextSize", drawAnew, priceRow)
   CVarCallbackRegistry:RegisterCallback("colorblindMode", drawAnew, priceRow)
-end
+end)

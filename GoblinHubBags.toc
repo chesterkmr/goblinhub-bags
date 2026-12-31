@@ -1,0 +1,32 @@
+## Interface: 16001
+## Title: GoblinHub Bags
+## Notes: The vendor price of everything in your bags, by type and by rarity, and signs on your items.
+## Author: chesterkmr
+## Version: @project-version@
+## Category: GoblinHub
+## Group: GoblinHubBags
+## IconTexture: Interface\Icons\INV_Misc_Bag_10_Green
+## AddonCompartmentFunc: GoblinHubBagsMinimapClick
+## AddonCompartmentFuncOnEnter: GoblinHubBagsMinimapEnter
+## AddonCompartmentFuncOnLeave: GoblinHubBagsMinimapLeave
+## SavedVariables: GoblinHubBagsDB
+## SavedVariablesPerCharacter: GoblinHubBagsCharacterDB
+
+Addon.lua
+Shared\Fonts.xml
+Shared\Core.lua
+Shared\Parts.lua
+Shared\Frames.lua
+Shared\Auction.lua
+Shared\TSM.lua
+Shared\OptionsPage.lua
+Summary.lua
+Bags.lua
+ItemTypes.lua
+GuardList.lua
+RowLayout.lua
+Highlight.lua
+Leftovers.lua
+Signs.lua
+PriceRow.lua
+BagButton.lua

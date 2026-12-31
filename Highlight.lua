@@ -8,12 +8,12 @@ local GLOW_SIZE = 39 / 37 -- of the slot, as in the game's own bags
 local DARK_ALPHA = 0.6
 ns.OVERLAY_RAISE = 5 -- of an overlay above its slot, so that cooldown, padlock and sign are covered too
 
--- The looks in BaggregateDB.highlight: a strong glow, a white frame, only the others darkened, and none at all
+-- The looks in GoblinHubBagsDB.highlight: a strong glow, a white frame, only the others darkened, and none at all
 local LOOKS = { strong = true, frame = true, dark = true, off = true }
 
 -- Returns the saved word, nil for the glow. An unknown one, for example from a later version, counts as the glow.
 function ns.getHighlight()
-  local word = BaggregateDB.highlight
+  local word = GoblinHubBagsDB.highlight
   if LOOKS[word] then return word end
 end
 

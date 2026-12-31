@@ -19,9 +19,6 @@ local SHADE_ALPHA = 0.8 -- as dark as the game makes a slot
 local LOCK, LOCK_DISC_SIZE, LOCK_WIDTH, LOCK_HEIGHT = "communities-icon-lock", 14, 9, 11.25
 local WHITE = { r = 1, g = 1, b = 1 }
 
--- The game's mask for round portraits. Shown as a picture, it is a white circle that reaches the edges.
-local CIRCLE = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
-
 -- The pictures of the ten types from ItemTypes.lua and of "leftover". All but the last keep their own colors.
 -- x, y: from the middle of the sign, left out for 0.
 local PICTURES = {
@@ -58,18 +55,6 @@ ns.signNames = {
 local LEGEND_ORDER = {
   "weapon", "armor", "usable", "material", "recipe", "quest", "leftover", "key", "bag", "junk", "other",
 }
-
--- middle: the part of the frame on whose middle the circle lies, nil if it gets its place later
--- subLevel: orders the circles of one layer, the highest on top. 0 if left out
-function ns.createCircle(frame, layer, size, middle, subLevel)
-  local circle = frame:CreateTexture(nil, layer, nil, subLevel)
-  circle:SetTexture(CIRCLE)
-  circle:SetSize(size, size)
-  if middle then
-    circle:SetPoint("CENTER", middle, "CENTER", 0, 0)
-  end
-  return circle
-end
 
 -- Returns a frame that can lie over a slot, with the parts of both marks. Whoever creates it gives it its place.
 function ns.createSign(parent)
@@ -185,9 +170,9 @@ local isRedrawQueued = false
 -- and those that arrived since it began.
 local missing, arrived = {}, {}
 
--- BaggregateDB.itemSigns: false while the player has switched the signs off. Anything else counts as on.
+-- GoblinHubBagsDB.itemSigns: false while the player has switched the signs off. Anything else counts as on.
 function ns.areSignsOn()
-  return BaggregateDB.itemSigns ~= false
+  return GoblinHubBagsDB.itemSigns ~= false
 end
 
 -- Hides the signs of closed windows, whose slots may hold other items when they open again, and all of them while they
@@ -292,9 +277,9 @@ end
 -- Changes the open bags at once and not on the next frame.
 function ns.switchSigns(isOn)
   if isOn then
-    BaggregateDB.itemSigns = nil
+    GoblinHubBagsDB.itemSigns = nil
   else
-    BaggregateDB.itemSigns = false
+    GoblinHubBagsDB.itemSigns = false
   end
   redraw()
 end

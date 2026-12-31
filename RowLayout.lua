@@ -1,5 +1,5 @@
 -- The two rules of the price row: where everything in it stands, and where the row itself stands. Also the least
--- distances that both keep, and how the client draws a sum.
+-- distances that both keep.
 -- Pure Lua: no WoW globals here, so that all of it can be tested outside the game.
 
 local _, ns = ...
@@ -34,19 +34,6 @@ local TOLERANCE = 0.01
 
 local function roundUp(value)
   return math.ceil(value - TOLERANCE)
-end
-
--- For each coin in a sum with letters of COIN_TEXT. Measured in a screenshot with three coins, and taken to grow with
--- the letters.
-local COIN_SHIFT, COIN_GROWTH, COIN_TEXT = 2, 1.4, 15
-
--- The client draws a sum with coins further right than it tells, and wider.
--- text: as the client writes it, with "|T" for each coin, and none in colorblind mode. height: of its letters
--- Returns how much further right the middle of the sum is, and how much wider it is.
-function ns.getCoinRoom(text, height)
-  local _, count = text:gsub("|T", "")
-  local factor = count * height / COIN_TEXT
-  return COIN_SHIFT * factor, COIN_GROWTH * factor
 end
 
 -- Works out where everything in the row stands. input:
