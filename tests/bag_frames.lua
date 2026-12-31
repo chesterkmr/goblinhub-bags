@@ -110,6 +110,10 @@ function standIns.newSignGlobals()
         }
       end,
     }),
+    -- For the pictures in the explanation of the signs, and in the tooltip of an item
+    CreateAtlasMarkup = function(atlas, width, height, x, y)
+      return ("<%s %dx%d%s>"):format(atlas, width, height, x and (" at %d %d"):format(x, y) or "")
+    end,
     -- Blizzard_SharedXMLBase/TextureUtil.lua:263-277. The game gets parts of the file and writes pixels.
     CreateTextureMarkup = function(file, fileWidth, fileHeight, width, height, left, right, top, bottom)
       return ("<%s %dx%d, %d %d %d %d of %dx%d>"):format(file, width, height, left * fileWidth, right * fileWidth,

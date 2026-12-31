@@ -30,3 +30,4 @@ Leftovers.lua
 Signs.lua
 PriceRow.lua
 BagButton.lua
+Options.lua
