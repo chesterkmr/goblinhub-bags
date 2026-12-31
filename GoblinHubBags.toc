@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: GoblinHub Bags
-## Notes: The vendor price of everything in your bags, by type and by rarity, and signs on your items.
+## Notes: The vendor price of everything in your bags, by type and by quality, and a small sign on each item.
 ## Author: chesterkmr
 ## Version: @project-version@
 ## Category: GoblinHub
