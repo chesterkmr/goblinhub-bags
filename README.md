@@ -7,7 +7,7 @@ A WoW Forever addon that shows the vendor price of everything in your bags, by t
 - The sign on an item shows its type, and a check marks quest items that a finished quest has left in your bags.
 - If you have the addon TradeSkillMaster, you also see what your items are worth at the auction house.
 
-Everything but the auction prices works without any other addon. GoblinHub Bags is still in development, and its own texts are in English, whatever language your game is in. If you want to see your gold or XP per hour too, there's [GoblinHub Gold](https://github.com/chesterkmr/goblinhub-gold) and [GoblinHub XP](https://github.com/chesterkmr/goblinhub-xp).
+Everything but the auction prices works without any other addon. GoblinHub Bags is still in development, and its own texts are in English, whatever language your game is in. If you want to see your gold or XP per hour too, there's [GoldStacks](https://github.com/chesterkmr/goblinhub-gold) and [GoblinHub XP](https://github.com/chesterkmr/goblinhub-xp).
 
 [Install](#install) · [Commands](#commands) · [Report a problem](#report-a-problem)
 
